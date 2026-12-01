@@ -1,0 +1,34 @@
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# PHP dependencies
+vendor/
+
+# Local storage
+uploads/
+storage/
+
+# Google Cloud credentials
+credentials/
+service-account*.json
+
+# Logs
+*.log
+
+# macOS files
+.DS_Store
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Temporary files
+tmp/
+*.tmp
+
+# Test artifacts
+coverage/
+.phpunit.result.cache

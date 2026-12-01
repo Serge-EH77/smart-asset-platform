@@ -1,0 +1,34 @@
+
+# Version control
+.git
+.gitignore
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Credentials
+credentials/
+**/service-account*.json
+
+# Local dependencies
+**/vendor/
+
+# Local storage
+uploads/
+storage/
+
+# Development files
+.vscode/
+.idea/
+**/.DS_Store
+
+# Documentation and tests
+docs/
+tests/
+README.md
+
+# Logs and temporary files
+**/*.log
+tmp/
