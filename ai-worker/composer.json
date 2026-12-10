@@ -1,0 +1,16 @@
+
+{
+    "name": "smart-asset/ai-worker",
+    "description": "Asynchronous AI processing service for the Smart Asset Management Platform",
+    "type": "project",
+    "require": {
+        "php": "~8.3.0",
+        "ext-pdo": "*",
+        "ext-pdo_pgsql": "*",
+        "aws/aws-sdk-php": "^3.0"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}

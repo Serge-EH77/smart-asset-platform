@@ -1,5 +1,10 @@
 
 services:
+
+  # ==============================
+  # PostgreSQL Database
+  # ==============================
+
   postgres-db:
     image: pgvector/pgvector:pg16
     restart: unless-stopped
@@ -24,8 +29,74 @@ services:
       timeout: 5s
       retries: 10
 
+
+  # ==============================
+  # App Processor
+  # ==============================
+
+  app-processor:
+    build:
+      context: .
+      dockerfile: app-processor/Dockerfile
+
+    image: smart-asset-app:local
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:${APP_PORT:-8081}:8080"
+
+    env_file:
+      - .env
+
+    volumes:
+      - uploads-data:/var/www/uploads
+
+    networks:
+      - asset-network
+
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+
+
+  # ==============================
+  # AI Worker
+  # ==============================
+
+  ai-worker:
+    build:
+      context: .
+      dockerfile: ai-worker/Dockerfile
+
+    image: smart-asset-worker:local
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    volumes:
+      - uploads-data:/var/www/uploads
+
+    networks:
+      - asset-network
+
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+
+
+# ==============================
+# Persistent Volumes
+# ==============================
+
 volumes:
   postgres-data:
+  uploads-data:
+
+
+# ==============================
+# Private Network
+# ==============================
 
 networks:
   asset-network:
