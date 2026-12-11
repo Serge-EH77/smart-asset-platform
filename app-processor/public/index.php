@@ -1,17 +1,193 @@
-<?php
-declare(strict_types=1);
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
 
-require_once __DIR__ . '/../vendor/autoload.php';
+    <title>SmartAsset | Dashboard</title>
 
-header('Content-Type: application/json');
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
 
-$response = [
-    'application' => 'Smart Asset Management Platform',
-    'service' => 'app-processor',
-    'status' => 'running',
-    'php_version' => PHP_VERSION,
-    'postgresql_driver' => extension_loaded('pdo_pgsql'),
-    'aws_sdk' => class_exists(\Aws\S3\S3Client::class)
-];
+    <link rel="stylesheet" href="css/app.css">
+</head>
 
-echo json_encode($response, JSON_PRETTY_PRINT);
+<body>
+
+<nav class="navbar navbar-dark bg-dark px-4 py-3">
+    <a class="navbar-brand fw-bold" href="/">
+        SmartAsset
+    </a>
+
+    <span class="text-light small">
+        Multimodal Asset Management
+    </span>
+</nav>
+
+<main class="container py-4">
+
+    <div class="mb-4">
+        <h1 class="fw-bold">Asset Dashboard</h1>
+        <p class="text-secondary">
+            Upload, process and manage your digital assets.
+        </p>
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg">
+            <div class="stat-card">
+                <span>Total Assets</span>
+                <h2 id="totalCount">—</h2>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg">
+            <div class="stat-card">
+                <span>Pending</span>
+                <h2 id="pendingCount"
+                    class="text-warning">—</h2>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg">
+            <div class="stat-card">
+                <span>Processing</span>
+                <h2 id="processingCount"
+                    class="text-primary">—</h2>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg">
+            <div class="stat-card">
+                <span>Completed</span>
+                <h2 id="completedCount"
+                    class="text-success">—</h2>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg">
+            <div class="stat-card">
+                <span>Failed</span>
+                <h2 id="failedCount"
+                    class="text-danger">—</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <section class="panel mb-4">
+
+        <h4 class="fw-semibold">Upload an asset</h4>
+
+        <p class="text-secondary small">
+            Supported formats: JPEG, PNG, WebP,
+            PDF, MP3 and WAV. Maximum size: 20 MB.
+        </p>
+
+        <form id="uploadForm">
+
+            <div class="input-group">
+                <input type="file"
+                       class="form-control"
+                       id="assetFile"
+                       name="file"
+                       accept=".jpg,.jpeg,.png,.webp,.pdf,.mp3,.wav"
+                       required>
+
+                <button type="submit"
+                        id="uploadButton"
+                        class="btn btn-primary">
+                    Upload Asset
+                </button>
+            </div>
+
+        </form>
+
+        <div id="uploadProgress"
+             class="progress mt-3 d-none">
+
+            <div id="progressBar"
+                 class="progress-bar"
+                 role="progressbar"
+                 style="width: 0%">
+                0%
+            </div>
+
+        </div>
+
+        <div id="uploadMessage"
+             class="mt-3"
+             role="status"></div>
+
+    </section>
+
+    <section class="panel mb-4">
+
+        <h4 class="fw-semibold">Find assets</h4>
+
+        <div class="row g-3">
+
+            <div class="col-md-8">
+                <input type="search"
+                       id="searchInput"
+                       class="form-control"
+                       placeholder="Filter displayed assets by filename...">
+            </div>
+
+            <div class="col-md-4">
+                <select id="statusFilter"
+                        class="form-select">
+                    <option value="">All statuses</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="PROCESSING">Processing</option>
+                    <option value="COMPLETED">Completed</option>
+                    <option value="FAILED">Failed</option>
+                </select>
+            </div>
+
+        </div>
+
+        <p class="small text-secondary mt-2 mb-0">
+            Semantic search will be enabled after AI integration.
+        </p>
+
+    </section>
+
+    <section>
+
+        <div class="d-flex justify-content-between
+                    align-items-center mb-3">
+
+            <h4 class="fw-semibold mb-0">Your assets</h4>
+
+            <span id="refreshStatus"
+                  class="small text-secondary">
+                Connecting...
+            </span>
+
+        </div>
+
+        <div id="assetList" class="row g-3">
+
+            <div class="col-12 text-center py-5">
+                Loading assets...
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="container text-center
+               text-secondary small py-4">
+    SmartAsset Management Platform
+</footer>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>

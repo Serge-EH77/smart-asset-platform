@@ -1,0 +1,87 @@
+body {
+    background-color: #f4f6fa;
+    color: #172033;
+    font-family: system-ui, sans-serif;
+}
+
+.navbar {
+    background-color: #14213d !important;
+}
+
+.stat-card,
+.panel,
+.asset-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+.stat-card {
+    height: 100%;
+}
+
+.stat-card span {
+    color: #64748b;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.stat-card h2 {
+    margin-top: 8px;
+    margin-bottom: 0;
+    font-weight: 700;
+}
+
+.asset-card {
+    height: 100%;
+    overflow-wrap: anywhere;
+}
+
+.asset-card h5 {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.asset-icon {
+    font-size: 2rem;
+}
+
+.asset-summary {
+    font-size: 0.9rem;
+    color: #475569;
+    white-space: pre-wrap;
+}
+
+.asset-card pre {
+    background: #f1f5f9;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    max-height: 220px;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.progress {
+    height: 20px;
+}
+
+.btn-primary {
+    background-color: #2563eb;
+    border-color: #2563eb;
+}
+
+.empty-state {
+    text-align: center;
+    color: #64748b;
+    padding: 48px 20px;
+}
+
+details summary {
+    cursor: pointer;
+    color: #2563eb;
+    font-size: 0.85rem;
+}
