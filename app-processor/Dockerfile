@@ -81,6 +81,9 @@ RUN mkdir -p \
         /var/lock/apache2 \
         /var/log/apache2
 
+COPY app-processor/config/uploads.ini \
+    /usr/local/etc/php/conf.d/uploads.ini
+
 # Run as an unprivileged user
 USER www-data
 

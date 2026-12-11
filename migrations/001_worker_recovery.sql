@@ -1,0 +1,10 @@
+ALTER TABLE assets
+ADD COLUMN IF NOT EXISTS claim_token UUID;
+
+ALTER TABLE assets
+ADD COLUMN IF NOT EXISTS next_attempt_at TIMESTAMPTZ
+NOT NULL DEFAULT NOW();
+
+CREATE INDEX IF NOT EXISTS idx_assets_processing
+ON assets(updated_at)
+WHERE status = 'PROCESSING';
