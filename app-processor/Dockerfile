@@ -33,6 +33,15 @@ RUN apt-get update \
     && docker-php-ext-install gd \
     && rm -rf /var/lib/apt/lists/*
 
+# Public AWS RDS trust bundle; no credentials are baked into the image.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl \
+    && curl --fail --silent --show-error --location --retry 3 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem -o /var/www/rds-ca-bundle.pem \
+    && grep -q 'BEGIN CERTIFICATE' /var/www/rds-ca-bundle.pem \
+    && chmod 644 /var/www/rds-ca-bundle.pem \
+    && rm -rf /var/lib/apt/lists/*
+ENV PGSSLROOTCERT=/var/www/rds-ca-bundle.pem
+
 FROM base AS dependencies
 
 COPY --from=composer:2 \
@@ -92,6 +101,9 @@ COPY app-processor/config/uploads.ini \
     /usr/local/etc/php/conf.d/uploads.ini
 
 # Run as an unprivileged user
+COPY init.sql /var/www/bootstrap/init.sql
+COPY infrastructure/aws/bootstrap.php /var/www/bootstrap/bootstrap.php
+
 USER www-data
 
 EXPOSE 8080
