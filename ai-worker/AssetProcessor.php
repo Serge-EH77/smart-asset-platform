@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../shared/Database.php';
 require_once __DIR__ . '/../shared/Storage.php';
 require_once __DIR__ . '/../shared/BedrockAI.php';
+require_once __DIR__ . '/WhisperTranscriber.php';
 
 final class AssetProcessor
 {
@@ -134,7 +135,16 @@ final class AssetProcessor
                     // Neutral document name; the uploaded filename is not a prompt.
                     $analysis = $ai->analyze([['document' => ['format' => 'pdf', 'name' => 'Asset', 'source' => ['bytes' => $doc]]]], 'PDF document');
                 } else {
-                    $transcription = $ai->transcribe($asset, $heartbeat);
+                    $driver = getenv('AUDIO_TRANSCRIPTION_DRIVER') ?: 'transcribe';
+                    if ($driver === 'whisper') {
+                        $transcription = WhisperTranscriber::transcribe($localPath, $mime, $heartbeat);
+                        $metadata['transcription_engine'] = 'whisper.cpp-tiny';
+                    } elseif ($driver === 'transcribe') {
+                        $transcription = $ai->transcribe($asset, $heartbeat);
+                        $metadata['transcription_engine'] = 'amazon-transcribe';
+                    } else {
+                        throw new RuntimeException('Unsupported audio transcription driver');
+                    }
                     $analysis = $ai->analyze([['text' => "Transcript:\n" . substr($transcription, 0, 24000)]], 'audio transcript');
                 }
                 $summary = $analysis['summary'];
