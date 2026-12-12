@@ -83,7 +83,7 @@
 
         <p class="text-secondary small">
             Supported formats: JPEG, PNG, WebP,
-            PDF, MP3 and WAV. Maximum size: 20 MB.
+            PDF, MP3 and WAV. Maximum: 20 MB (4 MiB for AI PDF analysis).
         </p>
 
         <form id="uploadForm">
@@ -150,9 +150,34 @@
         </div>
 
         <p class="small text-secondary mt-2 mb-0">
-            Semantic search will be enabled after AI integration.
+            Use AI semantic search below to search asset content.
         </p>
 
+    </section>
+
+    <section class="panel mb-4" aria-labelledby="semanticHeading">
+        <h4 id="semanticHeading" class="fw-semibold">AI semantic search</h4>
+        <p class="small text-secondary">Search analyzed content or use a query image to find related assets. Requires real AI processing.</p>
+        <form id="semanticSearchForm" class="row g-2">
+            <div class="col-md-4">
+                <label for="semanticMode" class="form-label">Search method</label>
+                <select id="semanticMode" name="mode" class="form-select">
+                    <option value="text">Text semantic search</option>
+                    <option value="cross">Text-to-multimodal search</option>
+                    <option value="image">Image-to-assets search</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label for="semanticQuery" class="form-label">Search query</label>
+                <input id="semanticQuery" name="q" type="search" class="form-control" placeholder="e.g. a server rack with cables">
+                <input id="semanticImage" name="image" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" aria-label="Query image" hidden>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button id="semanticSubmit" type="submit" class="btn btn-primary w-100">Search</button>
+            </div>
+        </form>
+        <p id="semanticMessage" role="status" class="small text-secondary mt-3"></p>
+        <div id="semanticResults"></div>
     </section>
 
     <section>
@@ -189,5 +214,6 @@
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="js/app.js"></script>
 
+<script src="js/search.js"></script>
 </body>
 </html>

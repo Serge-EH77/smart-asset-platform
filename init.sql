@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS assets (
 
     -- Semantic search embeddings
     text_embedding VECTOR(1024),
-    multimodal_embedding VECTOR(1408),
+    multimodal_embedding VECTOR(1024),
 
     -- Timestamps
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),

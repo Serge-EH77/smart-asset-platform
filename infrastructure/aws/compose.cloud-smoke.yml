@@ -1,0 +1,30 @@
+# Temporary AWS integration test on the homelab; do not use for production.
+services:
+  app-processor:
+    environment:
+      APP_ENV: cloud-smoke
+      STORAGE_DRIVER: s3
+      AI_MODE: bedrock
+      AWS_BEDROCK_GENERATION_MODEL_ID: amazon.nova-lite-v1:0
+      AWS_BEDROCK_TEXT_EMBEDDING_MODEL_ID: amazon.titan-embed-text-v2:0
+      AWS_BEDROCK_MULTIMODAL_EMBEDDING_MODEL_ID: amazon.titan-embed-image-v1
+      AWS_REGION: ${AWS_REGION:?}
+      AWS_S3_BUCKET: ${AWS_S3_BUCKET:?}
+      AWS_SQS_QUEUE_URL: ${AWS_SQS_QUEUE_URL:?}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:?}
+  ai-worker:
+    environment:
+      APP_ENV: cloud-smoke
+      STORAGE_DRIVER: s3
+      AI_MODE: bedrock
+      AWS_BEDROCK_GENERATION_MODEL_ID: amazon.nova-lite-v1:0
+      AWS_BEDROCK_TEXT_EMBEDDING_MODEL_ID: amazon.titan-embed-text-v2:0
+      AWS_BEDROCK_MULTIMODAL_EMBEDDING_MODEL_ID: amazon.titan-embed-image-v1
+      AWS_REGION: ${AWS_REGION:?}
+      AWS_S3_BUCKET: ${AWS_S3_BUCKET:?}
+      AWS_SQS_QUEUE_URL: ${AWS_SQS_QUEUE_URL:?}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:?}

@@ -26,6 +26,13 @@ RUN echo "ServerName localhost" \
 # Stage 2: Install application dependencies
 # ==========================================
 
+# GD decodes, resizes and normalizes images for multimodal inference.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libjpeg62-turbo-dev libpng-dev libwebp-dev \
+    && docker-php-ext-configure gd --with-jpeg --with-webp \
+    && docker-php-ext-install gd \
+    && rm -rf /var/lib/apt/lists/*
+
 FROM base AS dependencies
 
 COPY --from=composer:2 \
