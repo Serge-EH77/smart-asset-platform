@@ -1,0 +1,79 @@
+name: SmartAsset CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build and test images
+    if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main' || vars.AWS_DEPLOY_ROLE_ARN == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Build and verify both PHP images
+        run: bash infrastructure/aws/ci-build-test.sh
+
+  oidc-setup:
+    name: Read exact OIDC subject (one-time setup)
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN == ''
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Print only subject, never the JWT
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, urllib.request, urllib.parse, json, base64
+          url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
+          url += ("&" if "?" in url else "?") + urllib.parse.urlencode({"audience":"sts.amazonaws.com"})
+          req = urllib.request.Request(url, headers={"Authorization":"Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+          with urllib.request.urlopen(req, timeout=30) as response:
+              token = json.load(response)["value"]
+          encoded = token.split(".")[1]
+          claims = json.loads(base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4)))
+          if claims["aud"] != "sts.amazonaws.com" or claims.get("ref") != "refs/heads/main":
+              raise SystemExit("Unexpected token claims.")
+          print("OIDC_SUBJECT=" + claims["sub"])
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write("### Exact AWS OIDC subject\n\n`" + claims["sub"] + "`\n")
+          PY
+
+  deploy:
+    name: Build, test, push and deploy
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: smartasset-ecs-main
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Build and verify both PHP images
+        run: bash infrastructure/aws/ci-build-test.sh
+      - name: Obtain short-lived AWS credentials
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+          role-session-name: smartasset-github-${{ github.run_id }}
+          role-duration-seconds: 3600
+      - name: Push immutable images and update ECS
+        run: bash infrastructure/aws/ci-deploy.sh
