@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS assets (
     metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
 
     -- Semantic search embeddings
-    text_embedding VECTOR(768),
+    text_embedding VECTOR(1024),
     multimodal_embedding VECTOR(1408),
 
     -- Timestamps
