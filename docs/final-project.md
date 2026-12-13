@@ -90,7 +90,7 @@ The current demonstration dashboard is not an authenticated public web service. 
 
 ## Rubric and evidence
 
-The original five categories add up to 100 points. This table maps the implementation to the rubric, **not a claim of a perfect score**. Fill in the evidence from the actual final deployment.
+The original five categories add up to 100 points. This table maps the implementation to the rubric, **not a claim of a perfect score**. See [final acceptance and deployment evidence](final-validation.md) for the completed live verification.
 
 | Category | Points | Implementation / evidence to capture |
 |---|---:|---|
@@ -107,7 +107,7 @@ The initial Mac build hit a read-only Docker storage error, followed by an ARM64
 
 The architecture progressed from local mock processing to real AWS AI smoke testing, then managed RDS and ECS Fargate. GitHub OIDC was configured with an exact repository subject. During CI/CD testing the first deployment uploaded the images successfully but treated an in-progress worker rollout as failure; the prior task revisions were restored. The verification logic was adjusted to poll the expected task revisions until rollout completion.
 
-During the cloud acceptance test, Amazon Transcribe returned SubscriptionRequiredException because the AWS account was on the Free Plan. The worker exhausted its retry budget and marked that audio asset FAILED, while images and PDFs completed successfully. The audio path was changed to use Whisper.cpp in the ECS worker, retaining Bedrock summaries and embeddings. This avoids upgrading the AWS plan. Capture the live successful audio test and green final workflow before claiming success.
+During the cloud acceptance test, Amazon Transcribe returned SubscriptionRequiredException because the AWS account was on the Free Plan. The worker exhausted its retry budget and marked that audio asset FAILED, while images and PDFs completed successfully. The audio path was changed to use Whisper.cpp in the ECS worker, retaining Bedrock summaries and embeddings. This avoids upgrading the AWS plan. The final cloud smoke test passed all 14 checks, including audio processing and cross-modal search. Record a successful GitHub Actions run separately.
 
 ## Known limitations
 
@@ -120,13 +120,13 @@ During the cloud acceptance test, Amazon Transcribe returned SubscriptionRequire
 - This version does not automate schema changes in CI. Future migrations must be deployed with an explicit migration plan.
 - Fargate, ALB, RDS, public IPv4 and AI calls may incur AWS charges. Scaling tasks down does not stop all resource billing.
 
-## Final evidence (complete after tests)
+## Final evidence and remaining demo artifacts
 
-- [ ] Main branch Git commit:
+- [x] Source commit at evidence collection: `20d25f706b051436277a0d9937e395e5c9301c09`
 - [ ] Successful GitHub Actions run URL:
-- [ ] ECS service revision numbers and healthy counts:
+- [x] ECS service revisions: app 5, worker 5; both running 1/1 and COMPLETED.
 - [ ] Dashboard screenshots with completed image, PDF and audio:
-- [ ] Invalid input rejected:
+- [x] Invalid input rejected: HTTP 415 and HTTP 400.
 - [ ] Text semantic search screenshot:
 - [ ] Image-to-PDF search screenshot:
 - [ ] Audio transcript and summary reviewed:
