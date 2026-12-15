@@ -1,5 +1,5 @@
-
 $(function () {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
     let assets = [];
     let refreshing = false;
 
@@ -316,6 +316,7 @@ $(function () {
             contentType: false,
             processData: false,
             dataType: 'json',
+            headers: { 'X-CSRF-Token': csrfToken },
 
             xhr: function () {
                 const xhr = $.ajaxSettings.xhr();

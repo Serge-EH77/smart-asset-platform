@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const submit = document.getElementById('semanticSubmit');
     const message = document.getElementById('semanticMessage');
     const results = document.getElementById('semanticResults');
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
     function sync() {
         const isImage = mode.value === 'image';
         query.hidden = isImage;
@@ -26,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
         results.replaceChildren();
         message.textContent = 'Searching with AWS Bedrock…';
         try {
-            const response = await fetch('search.php', {method: 'POST', body: new FormData(form)});
+            const response = await fetch('search.php', {method: 'POST', body: new FormData(form), headers: {'X-CSRF-Token': csrfToken}});
             const data = await response.json();
             if (!response.ok) throw new Error(data.error || 'Search failed');
             message.textContent = data.assets.length + ' results ranked by cosine similarity';

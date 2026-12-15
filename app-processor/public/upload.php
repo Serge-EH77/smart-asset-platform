@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../shared/Database.php';
 require_once __DIR__ . '/../shared/Storage.php';
+require_once __DIR__ . '/../shared/Auth.php';
+Auth::start();
+$user = Auth::requireUser(true);
 
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
@@ -18,6 +21,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
     respond(405, ['error' => 'Method not allowed']);
 }
+Auth::checkCsrf();
 if (!isset($_FILES['file'])) {
     if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 25 * 1024 * 1024) {
         respond(413, ['error' => 'Request exceeds upload limit']);
@@ -69,11 +73,11 @@ try {
     $pdo = Database::getConnection();
     $path = $storage->createPath($allowed[$mime]);
     $statement = $pdo->prepare("
-        INSERT INTO assets (original_filename, storage_path, mime_type, file_size, status)
-        VALUES (:filename, :path, :mime, :size, 'PENDING') RETURNING id, status, created_at
+        INSERT INTO assets (user_id, original_filename, storage_path, mime_type, file_size, status)
+        VALUES (:user_id, :filename, :path, :mime, :size, 'PENDING') RETURNING id, status, created_at
     ");
-    $insert = function () use ($statement, $name, $path, $mime, $size): array {
-        $statement->execute(['filename' => $name, 'path' => $path, 'mime' => $mime, 'size' => $size]);
+    $insert = function () use ($statement, $name, $path, $mime, $size, $user): array {
+        $statement->execute(['user_id' => $user['user_id'], 'filename' => $name, 'path' => $path, 'mime' => $mime, 'size' => $size]);
         $row = $statement->fetch();
         $statement->closeCursor();
         if (!$row) throw new RuntimeException('Could not register asset');

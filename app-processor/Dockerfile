@@ -1,4 +1,3 @@
-
 # ==========================================
 # Stage 1: Common PHP base
 # ==========================================
@@ -57,7 +56,7 @@ WORKDIR /app
 
 COPY app-processor/composer.json \
      app-processor/composer.lock ./
-     
+
 RUN composer install \
     --no-dev \
     --prefer-dist \
@@ -102,6 +101,7 @@ COPY app-processor/config/uploads.ini \
 
 # Run as an unprivileged user
 COPY init.sql /var/www/bootstrap/init.sql
+COPY migrations/004_multi_user_auth.sql /var/www/bootstrap/004_multi_user_auth.sql
 COPY infrastructure/aws/bootstrap.php /var/www/bootstrap/bootstrap.php
 
 USER www-data

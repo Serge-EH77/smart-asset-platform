@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../shared/Database.php';
 require_once __DIR__ . '/../shared/BedrockAI.php';
+require_once __DIR__ . '/../shared/Auth.php';
+Auth::start();
+$user = Auth::requireUser(true);
 
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
@@ -18,6 +21,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
     respond(405, ['error' => 'Method not allowed']);
 }
+Auth::checkCsrf();
 if (getenv('AI_MODE') !== 'bedrock') {
     respond(503, ['error' => 'AI search is disabled in local mock mode']);
 }
@@ -54,14 +58,15 @@ try {
         SELECT id, original_filename, mime_type, summary, metadata,
                1 - ($column <=> CAST(:score_vector AS vector)) AS similarity
         FROM assets
-        WHERE status = 'COMPLETED' AND $column IS NOT NULL
+        WHERE user_id = :user_id AND status = 'COMPLETED' AND $column IS NOT NULL
           AND metadata -> 'models' ->> '$modeKey' = :model
         ORDER BY $column <=> CAST(:order_vector AS vector)
         LIMIT 20
     ");
     $s->execute([
         'score_vector' => $vector, 'order_vector' => $vector,
-        'model' => $mode === 'text' ? $models['text'] : $models['multimodal']
+        'model' => $mode === 'text' ? $models['text'] : $models['multimodal'],
+        'user_id' => $user['user_id']
     ]);
     $results = $s->fetchAll();
     foreach ($results as &$asset) {

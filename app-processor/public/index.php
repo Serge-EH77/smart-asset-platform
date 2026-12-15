@@ -1,8 +1,16 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/../shared/Auth.php';
+Auth::start();
+$user = Auth::requireUser();
+$csrf = Auth::csrf();
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SmartAsset | Dashboard</title>
+<meta name="csrf-token" content="<?=htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8')?>">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
 </head>
@@ -11,7 +19,7 @@
 <a class="navbar-brand fw-bold" href="/">SmartAsset</a>
 <div class="d-flex align-items-center gap-3">
 <a class="btn btn-outline-light btn-sm" href="services.php">AssetSphere Plans</a>
-<span class="text-light small d-none d-md-inline">Multimodal Asset Management</span>
+<span class="text-light small d-none d-md-inline">Signed in as <?=htmlspecialchars($user['full_name'], ENT_QUOTES, 'UTF-8')?></span><form method="post" action="logout.php" class="m-0"><input type="hidden" name="csrf" value="<?=htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8')?>"><button class="btn btn-outline-light btn-sm">Sign out</button></form>
 </div></nav>
 <main class="container py-4">
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">

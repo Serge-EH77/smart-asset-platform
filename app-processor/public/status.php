@@ -2,6 +2,9 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../shared/Database.php';
+require_once __DIR__ . '/../shared/Auth.php';
+Auth::start();
+$user = Auth::requireUser(true);
 
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
@@ -80,11 +83,12 @@ try {
         $statement = $pdo->prepare(
             "SELECT {$columns}
              FROM assets
-             WHERE id = :id"
+             WHERE id = :id AND user_id = :user_id"
         );
 
         $statement->execute([
-            'id' => $id
+            'id' => $id,
+            'user_id' => $user['user_id']
         ]);
 
         $asset = $statement->fetch();
@@ -146,10 +150,10 @@ try {
         ]);
     }
 
-    $where = '';
+    $where = 'WHERE user_id = :user_id';
 
     if ($status !== null) {
-        $where = 'WHERE status = :status';
+        $where .= ' AND status = :status';
     }
 
     // Retrieve assets.
@@ -161,6 +165,8 @@ try {
          LIMIT :limit
          OFFSET :offset"
     );
+
+    $statement->bindValue(':user_id', $user['user_id'], PDO::PARAM_STR);
 
     if ($status !== null) {
         $statement->bindValue(
@@ -195,6 +201,8 @@ try {
          FROM assets
          {$where}"
     );
+
+    $countStatement->bindValue(':user_id', $user['user_id'], PDO::PARAM_STR);
 
     if ($status !== null) {
         $countStatement->bindValue(

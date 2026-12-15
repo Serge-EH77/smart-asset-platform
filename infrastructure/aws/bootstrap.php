@@ -14,6 +14,12 @@ try {
     if (!$pdo->query("SELECT CASE WHEN to_regclass('public.assets') IS NULL THEN 0 ELSE 1 END")->fetchColumn()) {
         $pdo->exec($sql);
     }
+    $phase = 'apply multi-user authentication migration';
+    $migration = file_get_contents('/var/www/bootstrap/004_multi_user_auth.sql');
+    if ($migration === false || trim($migration) === '') {
+        throw new RuntimeException('Authentication migration missing');
+    }
+    $pdo->exec($migration);
     $phase = 'verify schema';
     $columns = $pdo->query("SELECT attname, format_type(atttypid, atttypmod) AS type
         FROM pg_attribute WHERE attrelid = 'public.assets'::regclass AND attnum > 0 AND NOT attisdropped")->fetchAll(PDO::FETCH_KEY_PAIR);
@@ -40,6 +46,9 @@ try {
     $pdo->exec('GRANT CONNECT ON DATABASE smart_assets TO smartasset_app');
     $pdo->exec('GRANT USAGE ON SCHEMA public TO smartasset_app');
     $pdo->exec('GRANT SELECT, INSERT, UPDATE ON TABLE public.assets TO smartasset_app');
+    $pdo->exec('GRANT SELECT, INSERT, UPDATE ON TABLE public.users TO smartasset_app');
+    $pdo->exec('GRANT SELECT, INSERT, DELETE ON TABLE public.user_recovery_codes TO smartasset_app');
+    $pdo->exec('GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.auth_login_attempts TO smartasset_app');
     $pdo->commit();
     $phase = 'verify application login';
     $dsn = sprintf('pgsql:host=%s;port=5432;dbname=smart_assets;sslmode=verify-full;sslrootcert=/var/www/rds-ca-bundle.pem;connect_timeout=10', getenv('DB_HOST'));
